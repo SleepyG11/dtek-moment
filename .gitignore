@@ -1,0 +1,7 @@
+node_modules
+
+*.http
+
+.env
+.env.*
+!.env.example
