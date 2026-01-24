@@ -1,6 +1,6 @@
 const { CITIES, CITY_SOURCES } = require('../constants/cities.js');
 const { POWER_STATES } = require('../constants/powerStates.js');
-const playwright = require('playwright');
+const puppeteer = require('puppeteer');
 
 /**
  * @typedef CityScheduleManager.Schedule
@@ -64,11 +64,11 @@ class CityScheduleManager {
 		return CITY_SOURCES[this.city];
 	}
 	/**
-	 * @param {playwright.Page} page
+	 * @param {puppeteer.Page} page
 	 */
 	async fetchSource(page) {
-		await page.goto(this.source, { waitUntil: 'load' });
-		await page.waitForTimeout(20000);
+		await page.goto(this.source);
+		await page.waitForSelector("#tableRenderElem", { timeout: 45000 });
 		const html = await page.content();
 
 		return this.processSourceData(html);
@@ -195,17 +195,18 @@ class SchedulesManager {
 		if (Date.now() - this.lastUpdate < 1000 * 60 * 5) return;
 		this.lastUpdate = Date.now();
 
-		const browser = await playwright.chromium.launch({ headless: true });
-		const context = await browser.newContext();
-
+		const browser = await puppeteer.launch({ headless: true });
+        
 		const actualizeEntries = await Promise.all(
-			Array.from(this.cities.values()).map(async (city) => {
+            Array.from(this.cities.values()).map(async (city) => {
+                const context = await browser.createBrowserContext();
 				const page = await context.newPage();
-				return [city.city, await city.actualize(page)];
+                const data = await city.actualize(page);
+                await context.close();
+				return [city.city, data];
 			})
 		);
 
-		await context.close();
 		await browser.close();
 		return Object.fromEntries(actualizeEntries);
 	}
