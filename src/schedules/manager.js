@@ -71,6 +71,8 @@ class CityScheduleManager {
 		await page.waitForSelector("#tableRenderElem", { timeout: 45000 });
 		const html = await page.content();
 
+        console.log(html);
+
 		return this.processSourceData(html);
 	}
 	/**
@@ -201,8 +203,9 @@ class SchedulesManager {
             Array.from(this.cities.values()).map(async (city) => {
                 const context = await browser.createBrowserContext();
 				const page = await context.newPage();
-                const data = await city.actualize(page);
-                await context.close();
+                const data = await city.actualize(page).finally(() => {
+                    return context.close();
+                });
 				return [city.city, data];
 			})
 		);
