@@ -195,7 +195,7 @@ class SchedulesManager {
 		if (Date.now() - this.lastUpdate < 1000 * 60 * 5) return;
 		this.lastUpdate = Date.now();
 
-		const browser = await puppeteer.launch({ headless: true });
+		const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
         
 		const actualizeEntries = await Promise.all(
             Array.from(this.cities.values()).map(async (city) => {
