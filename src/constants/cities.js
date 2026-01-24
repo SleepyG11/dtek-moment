@@ -11,7 +11,7 @@ const CITIES = {
  */
 const CITY_SOURCES = {
 	[CITIES.DNEPR]: 'https://www.dtek-dnem.com.ua/ua/shutdowns',
-	[CITIES.KYIV]: 'https://www.dtek-dnem.com.ua/ua/shutdowns',
+	[CITIES.KYIV]: 'https://www.dtek-kem.com.ua/ua/shutdowns',
 };
 
 const CITY_NAMES = {
