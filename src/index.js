@@ -3,6 +3,7 @@ const cron = require('node-cron');
 const { Telegraf, Markup } = require('telegraf');
 const { POWER_STATES_ICONS } = require('./constants/powerStates.js');
 const { CITY_NAMES } = require('./constants/cities.js');
+const { DateTime } = require("luxon");
 
 const manager = new SchedulesManager();
 
@@ -60,6 +61,7 @@ bot.action(/^schedule:display\|(.+)\,(.+)$/, (ctx) => {
 
 	const text = [
 		`${CITY_NAMES[city.city]} (група ${group})`,
+        `Останнє оновлення: ${DateTime.fromMillis(city.lastUpdate).setZone('Europe/Kyiv').toFormat('HH:mm:ss')}`,
 		' ',
 		'Сьогодні',
 		`<code>${todayRow.join('')}</code>`,
@@ -67,6 +69,8 @@ bot.action(/^schedule:display\|(.+)\,(.+)$/, (ctx) => {
 		'Завтра',
 		`<code>${tomorrowRow.join('')}</code>`,
 	].join('\n');
+
+    ctx.answerCbQuery("Оновлено");
 
 	ctx.editMessageText(text, {
 		parse_mode: 'HTML',
@@ -88,19 +92,12 @@ cron.schedule(
 );
 
 process.on('SIGINT', () => {
-	bot.stop();
-	process.exit(0);
+	bot.stop("SIGINT");
 });
-
 process.on('SIGTERM', () => {
-	bot.stop();
-	process.exit(0);
+	bot.stop("SIGTERM");
 });
 
-process.on('SIGUSR2', () => {
-	bot.stop();
-	process.exit(0);
-});
 
 process.on('uncaughtException', (err) => {
 	if (err.message.includes('message is not modified')) return;
