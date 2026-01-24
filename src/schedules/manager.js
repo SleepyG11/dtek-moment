@@ -71,8 +71,6 @@ class CityScheduleManager {
 		await page.waitForSelector("#tableRenderElem", { timeout: 45000 });
 		const html = await page.content();
 
-        console.log(html);
-
 		return this.processSourceData(html);
 	}
 	/**
