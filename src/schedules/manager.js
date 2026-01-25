@@ -186,6 +186,8 @@ class SchedulesManager {
 		this.cities.set(CITIES.KYIV, new CityScheduleManager(CITIES.KYIV));
 
 		this.lastUpdate = 0;
+
+        this.browser = puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox', '--no-zygote', '--disable-dev-shm-usage'] })
 	}
 
 	/**
@@ -195,20 +197,19 @@ class SchedulesManager {
 		if (Date.now() - this.lastUpdate < 1000 * 60 * 5) return;
 		this.lastUpdate = Date.now();
 
-		const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+		const browser = await this.browser;
         
 		const actualizeEntries = await Promise.all(
             Array.from(this.cities.values()).map(async (city) => {
                 const context = await browser.createBrowserContext();
 				const page = await context.newPage();
-                const data = await city.actualize(page).finally(() => {
+                const data = await city.actualize(page).finally(async () => {
                     return context.close();
                 });
 				return [city.city, data];
 			})
 		);
 
-		await browser.close();
 		return Object.fromEntries(actualizeEntries);
 	}
 
@@ -223,6 +224,7 @@ class SchedulesManager {
 		return this.cities.get(city);
 	}
 }
+
 
 module.exports = {
 	CityScheduleManager,

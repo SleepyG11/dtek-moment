@@ -93,9 +93,11 @@ cron.schedule(
 
 process.on('SIGINT', () => {
 	bot.stop("SIGINT");
+    process.exit(0);
 });
 process.on('SIGTERM', () => {
 	bot.stop("SIGTERM");
+    process.exit(0);
 });
 
 
